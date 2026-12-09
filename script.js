@@ -5,6 +5,19 @@ const state = {
   searchTerm: "",
 };
 
+function setup() {
+  const url = "https://api.tvmaze.com/shows/82/episodes";
+  const fetchFilms = async () => {
+    const response = await fetch(url);
+    return await response.json();
+  };
+  fetchFilms().then((films) => {
+    state.allEpisodes = films;
+    populateSelector();
+    render();
+  });
+}
+
 const rootElem = document.getElementById("root");
 const episodeCard = document.getElementById("episodes-template");
 const searchInput = document.getElementById("search-item");
@@ -26,13 +39,6 @@ function makePageForEpisodes(episodeList) {
   filmCard.querySelector(".episode-card").id = episodeList.id;
 
   return filmCard;
-}
-
-function setup() {
-  state.allEpisodes = getAllEpisodes();
-
-  populateSelector();
-  render();
 }
 
 function render() {
