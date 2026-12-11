@@ -5,6 +5,29 @@ const state = {
   searchTerm: "",
 };
 
+function setup() {
+  const url = "https://api.tvmaze.com/shows/82/episodes";
+  const fetchFilms = async () => {
+    try {
+      showMessage("Please wait while we load...", "loading");
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error("failed to fetch data");
+      }
+      const films = await response.json();
+      state.allEpisodes = films;
+      populateSelector();
+      render();
+      showMessage("Film successfuly loaded", "success");
+    } catch (error) {
+      showMessage("An error occured while loading.Please try again", "error");
+      console.error(error);
+    } finally {
+    }
+  };
+  fetchFilms();
+}
+
 const rootElem = document.getElementById("root");
 const episodeCard = document.getElementById("episodes-template");
 const searchInput = document.getElementById("search-item");
@@ -26,13 +49,6 @@ function makePageForEpisodes(episodeList) {
   filmCard.querySelector(".episode-card").id = episodeList.id;
 
   return filmCard;
-}
-
-function setup() {
-  state.allEpisodes = getAllEpisodes();
-
-  populateSelector();
-  render();
 }
 
 function render() {
@@ -77,7 +93,7 @@ episodeSelector.addEventListener("change", function () {
 function populateSelector() {
   const options = state.allEpisodes.map(function (episode) {
     const option = document.createElement("option");
-
+    console.log(option.value);
     option.value = episode.id;
     option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
 
@@ -94,4 +110,20 @@ function formatEpisodeCode({ season, number }) {
   return `S${paddedSeason}E${paddedNumber}`;
 }
 
+function showMessage(message, type) {
+  let popupTimer;
+  const popUp = document.getElementById("status-popup");
+  if (!popUp) {
+    clearTimeout(popupTimer);
+  }
+
+  popUp.className = type;
+  popUp.textContent = message;
+  popUp.style = "block";
+  if (type === "success") {
+    popupTimer = setTimeout(() => {
+      popUp.style.display = "none";
+    }, 1000);
+  }
+}
 window.onload = setup;
